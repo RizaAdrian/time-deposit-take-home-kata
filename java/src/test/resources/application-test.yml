@@ -1,0 +1,4 @@
+spring:
+  datasource:
+    # H2 in PostgreSQL compatibility mode
+    url: jdbc:h2:mem:timedeposits;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1

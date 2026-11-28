@@ -1,0 +1,10 @@
+spring:
+  application:
+    name: time-deposit-kata
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.globally_quoted_identifiers: true
+
