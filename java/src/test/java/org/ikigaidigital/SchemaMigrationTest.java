@@ -17,7 +17,6 @@ import java.util.Locale;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** The names are compared case-sensitively: the README's camelCase must survive in the database. */
 @SpringBootTest
 @ActiveProfiles("test")
 class SchemaMigrationTest {
@@ -71,11 +70,9 @@ class SchemaMigrationTest {
 
     @Test
     void withdrawalsAreIndexedByTimeDepositId() throws SQLException {
-        // matched by name because H2 also creates an index of its own for the foreign key
         assertThat(metadata((db) -> db.getIndexInfo(null, "public", "withdrawals", false, false),
                 "INDEX_NAME", "COLUMN_NAME", "NON_UNIQUE"))
                 .filteredOn(row -> row.startsWith("withdrawals_timeDepositId_idx "))
-                // one column, and not unique: a deposit can have many withdrawals
                 .containsExactly("withdrawals_timeDepositId_idx timeDepositId TRUE");
     }
 
@@ -87,7 +84,6 @@ class SchemaMigrationTest {
                         WHERE table_schema = 'public' AND table_name = ?
                         ORDER BY ordinal_position""",
                 (row, index) -> {
-                    // H2 in this mode reports type names in lower case; only names must match the case exactly
                     String type = row.getString("data_type").toUpperCase(Locale.ROOT);
                     if (type.equals("CHARACTER VARYING")) {
                         type += "(" + row.getInt("character_maximum_length") + ")";
