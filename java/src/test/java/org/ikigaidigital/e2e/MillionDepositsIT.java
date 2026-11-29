@@ -15,7 +15,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @Tag("performance")
 class MillionDepositsIT extends EndToEndTest {
-
+/**
+ * NOTE: it fails on purpose when run without the 200 MB heap limit. That's what  │java/.claude/docs/audits/ST-10.md
+ *   happens if you run it from your IDE.
+ */
     private static final int DEPOSITS = 1_000_000;
 
     @Test
