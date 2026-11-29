@@ -261,7 +261,7 @@ There are no separate controller tests: the end-to-end tests cover the HTTP laye
 ### ST-12: Review: coverage, dependencies, dead code
 - **Change:**
   - add JaCoCo in report-only mode; for each uncovered branch, add a test that catches a real defect, or record why none is needed;
-  - add an ArchUnit test for the dependency rules, exactly as listed in `../docs/003-architecture.md`; confirm once that a forbidden reference makes it fail;
+  - ~~add an ArchUnit test for the dependency rules~~ added, then removed on 2026-11-29 at the author's request; the `check-invariants` skill checks the rules by hand;
   - remove dead code;
   - check that every assumption (A-1 to A-9) has its code comment;
   - read every file line by line;

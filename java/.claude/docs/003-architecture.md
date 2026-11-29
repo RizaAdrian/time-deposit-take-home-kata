@@ -30,7 +30,7 @@ HTTP ─▶ controller ─▶ service ─▶ TimeDepositRepository (interface) �
 
 The root package and `domain.*` depend on each other. This package cycle comes from keeping the two shared classes where they are.
 
-**Dependency rules, checked by an ArchUnit test (ST-12).** ArchUnit checks type references, so it also catches references inside one package, which need no `import`.
+**Dependency rules.** Checked by hand with the `check-invariants` skill. An ArchUnit test did this in ST-12 and was removed on 2026-11-29 at the author's request.
 
 - **Persistence** means `jakarta.persistence`, `org.hibernate`, `org.springframework.data`, `org.springframework.jdbc`, `org.springframework.orm`, `java.sql` and `javax.sql`.
 - **Web** means `org.springframework.web`, `org.springframework.http` and `jakarta.servlet`.

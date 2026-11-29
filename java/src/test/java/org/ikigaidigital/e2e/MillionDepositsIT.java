@@ -12,17 +12,20 @@ import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assumptions.assumeThat;
 
+/**
+ * 1,000,000 deposits in a 200 MB heap: run with "mvn verify -Pperformance".
+ * With a larger heap, for example when run from an IDE, the test is skipped.
+ */
 @Tag("performance")
 class MillionDepositsIT extends EndToEndTest {
-/**
- * NOTE: it fails on purpose when run without the 200 MB heap limit. That's what happens if you run it from your IDE.
- */
+
     private static final int DEPOSITS = 1_000_000;
 
     @Test
     void aMillionDepositsAreEachUpdatedExactlyOnceInASmallHeap() {
-        assertThat(Runtime.getRuntime().maxMemory() >> 20).as("max heap in MB: run with -Pperformance")
+        assumeThat(Runtime.getRuntime().maxMemory() >> 20).as("max heap in MB: run with -Pperformance")
                 .isLessThanOrEqualTo(256);
         jdbcTemplate.update("""
                 INSERT INTO "timeDeposits" ("id", "planType", "days", "balance")

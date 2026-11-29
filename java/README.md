@@ -56,7 +56,7 @@ mvn verify                # also end-to-end and concurrency tests on PostgreSQL 
 mvn verify -Pperformance  # also 1,000,000 deposits with a 200 MB heap, about 1 minute
 ```
 
-The end-to-end tests are skipped, not failed, without Docker, so check the skipped count. `mvn verify` writes a coverage report to `target/site/jacoco/`.
+The end-to-end tests are skipped, not failed, without Docker, so check the skipped count. The 1,000,000-deposit test is also skipped when the heap isn't limited, for example when run from an IDE. `mvn verify` writes a coverage report to `target/site/jacoco/`.
 
 ## Design
 
@@ -67,7 +67,7 @@ controller → service → TimeDepositRepository (interface) ← TimeDepositRepo
 
 - **`TimeDeposit` is unchanged**, and `updateBalance` keeps its signature and results. Tests written before the refactoring pin its behavior.
 - **A new plan** is a new `InterestPolicy` class plus one line in the calculator's constructor.
-- **Dependencies point inward** (checked by `ArchitectureTest`).
+- **Dependencies point inward**.
 - **JPA reads pages; plain JDBC updates**, so that a full update builds up no persistence context.
 - **Only the README's two tables**, created by Flyway (which adds its own history table).
 
