@@ -13,10 +13,6 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * P-1 (NFR-10): run with "mvn verify -Pperformance", which also limits the heap to 200 MB.
- * One run of the numbers it prints is recorded in .claude/docs/002-scalability.md.
- */
 @Tag("performance")
 class MillionDepositsIT extends EndToEndTest {
 
@@ -24,10 +20,8 @@ class MillionDepositsIT extends EndToEndTest {
 
     @Test
     void aMillionDepositsAreEachUpdatedExactlyOnceInASmallHeap() {
-        // with a large heap, loading everything at once would pass too, so the test would prove nothing
         assertThat(Runtime.getRuntime().maxMemory() >> 20).as("max heap in MB: run with -Pperformance")
                 .isLessThanOrEqualTo(256);
-        // a third of each plan, all past their interest-free days: 1.00, 3.00 or 5.00 on 1200.00
         jdbcTemplate.update("""
                 INSERT INTO "timeDeposits" ("id", "planType", "days", "balance")
                 SELECT n, CASE n % 3 WHEN 0 THEN 'basic' WHEN 1 THEN 'student' ELSE 'premium' END, 100, 1200.00
