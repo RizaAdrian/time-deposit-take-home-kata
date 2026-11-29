@@ -129,7 +129,7 @@ Preserve the existing `updateBalance` behavior exactly:
 | NFR-5 | OpenAPI / Swagger contract | Swagger UI serves the committed contract and can call both endpoints |
 | NFR-6 | Testcontainers for integration tests | The end-to-end, concurrency and performance suites run against PostgreSQL in a container; repository tests use H2 |
 | NFR-7 | TDD and atomic commits | Test-first per the working agreement; one logical change per commit |
-| NFR-8 | Java 17, Maven | Builds with `mvn verify` |
+| NFR-8 | Java 21 (the assignment asks for 17 or newer), Maven | Builds with `mvn verify` |
 | NFR-9 | SOLID and clean code, without over-engineering | No required review fix open (`review-rules.md`). Every abstraction has a stated reason |
 | NFR-10 | Scales to millions of deposits and withdrawals, without over-engineering | Memory stays flat regardless of table size (chunked update, paginated GET); batch writes; no N+1; the opt-in 1M-deposit test passes, and its time is recorded ([`002-scalability.md`](002-scalability.md)) |
 | NFR-11 | Safe under concurrent requests (multi-threaded server, multiple instances) | Shared code is stateless; two concurrent POSTs give exactly two months of interest with no lost update; a failed run changes nothing |

@@ -10,7 +10,7 @@ The assigners' warning: most candidates fail on poor tests, no scalable solution
 
 ## Commands
 
-Spring Boot 4.2 / Maven, compiled with `--release 17`. Run from `java/`:
+Spring Boot 4.2 / Maven, compiled with `--release 21`. Run from `java/`:
 
 ```bash
 mvn compile                                   # build

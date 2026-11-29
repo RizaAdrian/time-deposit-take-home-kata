@@ -8,7 +8,7 @@ Versions come from `spring-boot-starter-parent`, except Java, `datasource-proxy`
 
 | Area | Technology | Version |
 |------|------------|---------|
-| Language | Java | `release` 17; local JDK is 21 |
+| Language | Java | `release` 21; local JDK is 21.0.11 |
 | Build | Maven (surefire, failsafe, spring-boot plugin) | 3.9.16 locally |
 | Backend framework | Spring Boot (webmvc, data-jpa, jdbc, flyway starters) | 4.2.0 (Spring 7.1.0) |
 | Web server | Tomcat (embedded) | 11.0.27 |
@@ -38,5 +38,5 @@ Versions come from `spring-boot-starter-parent`, except Java, `datasource-proxy`
 - **Money:** `TimeDeposit.balance` is a `Double` and has to stay that way. Use `BigDecimal` for amounts in new code, such as withdrawals.
 - **Thread safety:** the calculator and the interest policies are stateless and immutable. No mutable object is shared between requests.
 - **No over-engineering:** no custom thread pools, extra tables or batch frameworks. Bigger-scale options are documented as next steps in `docs/002-scalability.md`.
-- **Java version:** don't use language features newer than Java 17.
+- **Java version:** the target is Java 21 (changed from 17 on 2026-11-29 at the author's request; the assignment asks for 17 or newer).
 - **Linting:** none is configured.

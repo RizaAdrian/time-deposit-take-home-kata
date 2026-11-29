@@ -4,7 +4,7 @@ A Spring Boot service with two endpoints over PostgreSQL: one adds a month of in
 
 ## Run it
 
-Needs Java 17 or newer, Maven 3.9 and Docker. From this `java/` folder:
+Needs JDK 21 or newer (the assignment asks for 17 or newer), Maven 3.9 and Docker. From this `java/` folder:
 
 ```bash
 docker compose up -d --wait                          # PostgreSQL on localhost:5433
