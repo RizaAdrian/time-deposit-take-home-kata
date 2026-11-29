@@ -4,7 +4,7 @@ Technology choices and constraints for the Java time deposit kata. Update this f
 
 ## In use now (from `pom.xml`)
 
-Versions come from `spring-boot-starter-parent`, except Java, `datasource-proxy` and `springdoc`. Resolved with `mvn dependency:list`.
+Versions come from `spring-boot-starter-parent`, except Java, `datasource-proxy`, `springdoc`, ArchUnit and JaCoCo. Resolved with `mvn dependency:list`.
 
 | Area | Technology | Version |
 |------|------------|---------|
@@ -25,16 +25,10 @@ Versions come from `spring-boot-starter-parent`, except Java, `datasource-proxy`
 | API contract | A hand-written `openapi.yaml` (OpenAPI 3.0.3), no code generator | - |
 | Swagger UI | `springdoc-openapi-starter-webmvc-ui` (built on Spring Boot 4.2.0) | 3.2.1 |
 | End-to-end testing | Testcontainers (PostgreSQL, JUnit) with `spring-boot-testcontainers`; image `postgres:17.12-alpine`; needs Docker | 2.0.5 |
+| Architecture test | ArchUnit (test scope) | 1.5.1 |
+| Coverage | JaCoCo, report only | 0.8.16 |
 | Assertions | AssertJ | 3.27.7 |
 | Mocking | Mockito arrives with the test starter; no test uses it | 5.24.0 |
-
-## Planned (not yet added)
-
-| Area | Technology | Reason |
-|------|------------|--------|
-| Architecture test | ArchUnit (test scope) | Checks type references, including within one package, which an import scan misses |
-| Coverage | JaCoCo (report only, no build gate) | Coverage is a guide, per the interviewer's tips |
-
 
 ## Constraints
 

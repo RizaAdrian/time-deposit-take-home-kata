@@ -3,14 +3,14 @@
 **Subtask:** ST-01. **Status:** approved (2026-11-28).
 **Builds on:** [`001-database.md`](001-database.md), [`002-scalability.md`](002-scalability.md), [`004-code-analysis.md`](004-code-analysis.md). The work breakdown is in [`../plans/001-implementation.md`](../plans/001-implementation.md).
 
-This describes the **target** design. So far `TimeDeposit`, `TimeDepositCalculator`, `domain.interest`, `domain.model`, `service`, `controller`, `Application`, the schema migration, `entity` and `repository` exist.
+This design is implemented.
 
 ## Overview
 
 One Spring Boot application with two REST endpoints over PostgreSQL. The packages use familiar Spring names and follow the hexagonal rule: dependencies point inward, and business logic doesn't depend on persistence or the web.
 
 ```
-HTTP ─▶ controller ─▶ service ─▶ TimeDepositRepository (interface) ◀─ JpaTimeDepositRepository ─▶ PostgreSQL
+HTTP ─▶ controller ─▶ service ─▶ TimeDepositRepository (interface) ◀─ TimeDepositRepositoryDao ─▶ PostgreSQL
                          │
                          └─▶ TimeDepositCalculator ─▶ InterestPolicy (basic, student, premium)
 ```
@@ -24,7 +24,7 @@ HTTP ─▶ controller ─▶ service ─▶ TimeDepositRepository (interface) �
 | `domain.model` | `Withdrawal`, `TimeDepositDetails`, `TimeDepositPage` (records) | Domain core | The domain core |
 | `service` | `TimeDepositService` | Use cases | Domain core, the repository interface, `@Service`, `@Transactional`, `@Value` |
 | `repository.TimeDepositRepository` | Interface: `findPage`, `lockChunkAfter`, `saveBalances` | Outbound port | Domain core |
-| Other `repository` classes, `entity` | JPA entities, Spring Data repositories, `JpaTimeDepositRepository` | Persistence adapter | The port, domain core, JPA, JDBC, Spring |
+| Other `repository` classes, `entity` | JPA entities, Spring Data repositories, `TimeDepositRepositoryDao` | Persistence adapter | The port, domain core, JPA, JDBC, Spring |
 | `controller` | `TimeDepositController`, `TimeDepositDtoMapper`, the response records | Web adapter | `service`, domain core, Spring web |
 | `Application` | Main class and the `@Bean` that creates `TimeDepositCalculator` | Wiring | Anything |
 

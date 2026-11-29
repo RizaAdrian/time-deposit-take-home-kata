@@ -1,6 +1,6 @@
 # 001: Implementation plan
 
-**Status:** Approved 2026-11-28 (revision 4, lean). ST-00 and ST-01 approved, including the criteria strengthened in review. ST-02 approved; ST-03 approved; ST-04 approved; ST-05 approved; ST-06 approved; ST-07 approved; ST-08 approved; ST-09 approved; ST-10 approved; ST-11 awaiting human review.
+**Status:** Approved 2026-11-28 (revision 4, lean). ST-00 and ST-01 approved, including the criteria strengthened in review. ST-02 approved; ST-03 approved; ST-04 approved; ST-05 approved; ST-06 approved; ST-07 approved; ST-08 approved; ST-09 approved; ST-10 approved; ST-11 approved; ST-12 partly done; ST-13 in progress.
 **Covers:** every FR, NFR and deliverable in [`../docs/requirements.md`](../docs/requirements.md)
 **Decisions it builds on:** [`../docs/001-database.md`](../docs/001-database.md) and [`../docs/002-scalability.md`](../docs/002-scalability.md)
 
@@ -61,7 +61,7 @@ org.ikigaidigital
 │   └── TimeDepositService           (getPage(afterId, limit); updateAllBalances(), chunked, @Transactional)
 ├── repository
 │   ├── TimeDepositRepository        (interface, domain types: findPage, lockChunkAfter, saveBalances)
-│   ├── JpaTimeDepositRepository     (implements it: JPA for reads, JDBC batch for writes)
+│   ├── TimeDepositRepositoryDao     (implements it: JPA for reads, JDBC batch for writes)
 │   ├── TimeDepositEntityRepository  (Spring Data)
 │   └── WithdrawalEntityRepository   (Spring Data)
 ├── entity

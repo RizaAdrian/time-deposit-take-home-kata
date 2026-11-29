@@ -1,0 +1,16 @@
+# PostgreSQL for running the application locally; see README.md.
+services:
+  postgres:
+    image: postgres:17.12-alpine
+    environment:
+      POSTGRES_DB: timedeposits
+      POSTGRES_USER: timedeposits
+      POSTGRES_PASSWORD: timedeposits
+    ports:
+      # 5433, so that it doesn't collide with a PostgreSQL already installed on the machine
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
+    healthcheck:
+      # over TCP: during first-time setup only the local socket answers
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "timedeposits", "-d", "timedeposits"]
+      interval: 2s
+      retries: 15

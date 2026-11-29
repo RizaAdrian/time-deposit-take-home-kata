@@ -22,7 +22,7 @@ mvn verify -Dit.test=ConcurrencyIT            # one integration test class (unit
 mvn verify -Pperformance                      # also the 1M-deposit test (200 MB heap, about 1 min)
 ```
 
-JUnit 6 and AssertJ. No linter. The application can't be started outside tests yet: there is no runtime database configuration.
+JUnit 6 and AssertJ. No linter. To run it: `docker compose up -d --wait`, then `mvn spring-boot:run -Dspring-boot.run.profiles=local` (see `README.md`).
 
 ## Architecture
 
@@ -33,6 +33,7 @@ Dependencies point inward: `controller` → `service` → `repository` interface
 - `repository/`: `TimeDepositRepository` (domain types only). Pages are read with JPA (`entity/`); chunks are locked and balances batch-saved with plain JDBC.
 - `controller/`: the only two endpoints. The hand-written `src/main/resources/static/openapi.yaml` is the contract, shown by Swagger UI; there is no code generator.
 - `Application` creates the calculator bean, so the domain has no Spring annotations.
+- `src/main/resources/db/local/` is sample data, applied only under the `local` profile.
 - `src/main/resources/db/migration/`: the Flyway schema. Names are quoted camelCase, so SQL must quote them.
 
 H2 (PostgreSQL mode) backs repository tests; PostgreSQL in Testcontainers backs the end-to-end tests in `e2e/`.

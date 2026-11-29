@@ -1,0 +1,8 @@
+# For running on a developer's machine against the PostgreSQL in docker-compose.yml.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:${DB_PORT:5433}/timedeposits
+    username: timedeposits
+    password: timedeposits
+  flyway:
+    locations: classpath:db/migration,classpath:db/local
