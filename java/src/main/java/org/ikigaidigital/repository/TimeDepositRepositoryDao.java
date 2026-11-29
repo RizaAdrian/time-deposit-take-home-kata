@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+/** Pages are read with JPA. The balance update uses JDBC, so that no persistence context grows with the table. */
 @Repository
 class TimeDepositRepositoryDao implements TimeDepositRepository {
 
@@ -68,10 +69,15 @@ class TimeDepositRepositoryDao implements TimeDepositRepository {
         jdbc.batchUpdate(SAVE_BALANCE, rows);
     }
 
+    // A-4: the stored balance has 2 decimals and the interest added to it was rounded to 2 decimals,
+    // so rounding the sum here only removes the noise of double arithmetic (6.029999999999999 becomes 6.03).
+    // Binding the double itself is not equivalent: PostgreSQL keeps only about 15 significant digits of it.
     private static BigDecimal toCents(double balance) {
         return BigDecimal.valueOf(balance).setScale(2, RoundingMode.HALF_UP);
     }
 
+    // one query for the whole page, so the number of statements doesn't grow with the page size.
+    // A-9: each deposit has few withdrawals, so a page's withdrawals fit comfortably in memory.
     private Map<Integer, List<Withdrawal>> withdrawalsOf(List<TimeDepositEntity> page) {
         List<Integer> ids = page.stream().map(TimeDepositEntity::getId).toList();
         return withdrawals.findByTimeDepositIdInOrderById(ids).stream()
@@ -80,6 +86,7 @@ class TimeDepositRepositoryDao implements TimeDepositRepository {
     }
 
     private static TimeDeposit toDomain(TimeDepositEntity entity) {
+        // A-4: TimeDeposit keeps its Double balance; the column is NUMERIC(19, 2)
         return new TimeDeposit(
                 entity.getId(), entity.getPlanType(), entity.getBalance().doubleValue(), entity.getDays());
     }

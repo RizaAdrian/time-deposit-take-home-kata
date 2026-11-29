@@ -9,7 +9,8 @@ public class StudentInterestPolicy implements InterestPolicy {
 
     @Override
     public boolean appliesTo(TimeDeposit deposit) {
-
+        // A-7: day 365 still earns, although the README says "no interest after 1 year".
+        // The README also says the existing calculation is correct, so its limit is kept.
         return deposit.getDays() > INTEREST_FREE_DAYS && deposit.getDays() < FIRST_DAY_WITHOUT_INTEREST
                 && deposit.getPlanType().equals("student");
     }

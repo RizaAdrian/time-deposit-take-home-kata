@@ -17,6 +17,7 @@ public class TimeDepositCalculator {
         this(List.of(new BasicInterestPolicy(), new StudentInterestPolicy(), new PremiumInterestPolicy()));
     }
 
+    /** The first policy that applies to a deposit decides its interest; if none does, it earns nothing. */
     public TimeDepositCalculator(List<InterestPolicy> policies) {
         this.policies = List.copyOf(policies);
     }
@@ -38,6 +39,8 @@ public class TimeDepositCalculator {
     }
 
     private static double roundToCents(double amount) {
+        // new BigDecimal(double), not BigDecimal.valueOf: it rounds the exact binary value, and changing that
+        // would change some balances. Only the interest is rounded, never the balance.
         return new BigDecimal(amount).setScale(2, RoundingMode.HALF_UP).doubleValue();
     }
 }

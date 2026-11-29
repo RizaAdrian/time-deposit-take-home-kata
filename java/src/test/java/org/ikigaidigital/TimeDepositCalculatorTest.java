@@ -8,7 +8,11 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-
+/**
+ * Characterization tests: they pin what updateBalance does today, so a refactor can't change it.
+ * Expected balances are literals compared exactly, because rounding behavior is part of what is pinned.
+ * A balance of 1200.00 earns a monthly 1.00 (basic), 3.00 (student) or 5.00 (premium).
+ */
 class TimeDepositCalculatorTest {
 
     private final TimeDepositCalculator calculator = new TimeDepositCalculator();
@@ -19,6 +23,7 @@ class TimeDepositCalculatorTest {
         assertThat(balanceAfterUpdate("basic", 1200.00, days)).isEqualTo(expected);
     }
 
+    // A-7: day 365 still earns, although the README says "no interest after 1 year"; the existing code is kept
     @ParameterizedTest(name = "day {0}: {1}")
     @CsvSource({"30, 1200.00", "31, 1203.00", "364, 1203.00", "365, 1203.00", "366, 1200.00", "367, 1200.00", "1000, 1200.00"})
     void studentEarnsInterestFromDay31ThroughDay365(int days, double expected) {
@@ -39,13 +44,17 @@ class TimeDepositCalculatorTest {
 
     @ParameterizedTest(name = "{0} becomes {1}")
     @CsvSource({
+            // interest 0.015 is held in a double as slightly less, so it rounds down (exact decimals give 18.02)
             "18.00, 18.01",
+            // interest 0.125 is exact in binary, so this separates HALF_UP from HALF_EVEN and truncation
             "150.00, 150.13"
     })
     void interestIsRoundedHalfUpFromItsDoubleValue(double balance, double expected) {
         assertThat(balanceAfterUpdate("basic", balance, 100)).isEqualTo(expected);
     }
 
+    // Each balance gives another result under a plausible rewrite: first three rows for "balance * (rate / 12)",
+    // "balance / 12 * rate" or exact BigDecimal math; last three for "balance * percent / 100 / 12"
     @ParameterizedTest(name = "{0}: {1} becomes {2}")
     @CsvSource({
             "basic, 30.00, 30.02", "student, 10.00, 10.02", "premium, 162.00, 162.67",

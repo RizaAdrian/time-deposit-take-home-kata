@@ -11,6 +11,7 @@ public class Application {
         SpringApplication.run(Application.class, args);
     }
 
+    // declared here so that the domain class itself needs no Spring annotation
     @Bean
     TimeDepositCalculator timeDepositCalculator() {
         return new TimeDepositCalculator();

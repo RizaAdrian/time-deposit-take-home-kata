@@ -2,9 +2,16 @@ spring:
   application:
     name: time-deposit-kata
   jpa:
+    # database access must not happen while the response is being written
     open-in-view: false
     hibernate:
+      # Flyway owns the schema; Hibernate only checks that the entities match it
       ddl-auto: validate
     properties:
+      # the README's camelCase table and column names must be quoted in SQL
       hibernate.globally_quoted_identifiers: true
 
+springdoc:
+  swagger-ui:
+    # show the hand-written contract instead of one generated from the code
+    url: /openapi.yaml

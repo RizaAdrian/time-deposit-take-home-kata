@@ -15,6 +15,7 @@ import java.util.List;
 @Service
 public class TimeDepositService {
 
+    // A-1: "all deposits" is served in pages, because millions of them don't fit in one response
     private static final int DEFAULT_PAGE_SIZE = 100;
     private static final int MAX_PAGE_SIZE = 1000;
 
@@ -29,6 +30,10 @@ public class TimeDepositService {
         this.chunkSize = chunkSize;
     }
 
+    /**
+     * @param afterId only deposits with a greater id; 0 for the first page
+     * @param limit   page size, or {@code null} for the default
+     */
     public TimeDepositPage getPage(int afterId, Integer limit) {
         int effectiveLimit = limit == null ? DEFAULT_PAGE_SIZE : Math.min(limit, MAX_PAGE_SIZE);
         List<TimeDepositDetails> items = repository.findPage(afterId, effectiveLimit);
@@ -36,9 +41,18 @@ public class TimeDepositService {
         return new TimeDepositPage(items, effectiveLimit, nextAfterId);
     }
 
+    /**
+     * Adds one month of interest to every deposit, holding only one chunk in memory at a time.
+     * A-3: withdrawals play no part, as in the existing calculation.
+     * A-8: one transaction on one thread, so a failed run changes nothing.
+     *
+     * @return how many deposits were updated
+     */
+    // READ_COMMITTED lets a concurrent run wait for the row locks and then continue from the committed balances
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public int updateAllBalances() {
         int updated = 0;
+        // A-5: ids assigned by the database are positive, so 0 is before the first one
         List<TimeDeposit> chunk = repository.lockChunkAfter(0, chunkSize);
         while (!chunk.isEmpty()) {
             calculator.updateBalance(chunk);

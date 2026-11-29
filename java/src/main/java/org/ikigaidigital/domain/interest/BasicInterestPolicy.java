@@ -8,6 +8,8 @@ public class BasicInterestPolicy implements InterestPolicy {
 
     @Override
     public boolean appliesTo(TimeDeposit deposit) {
+        // Every policy checks the days first, so the plan type of a deposit inside the day limit is never read
+        // (a null plan type there does not throw).
         return deposit.getDays() > INTEREST_FREE_DAYS && deposit.getPlanType().equals("basic");
     }
 

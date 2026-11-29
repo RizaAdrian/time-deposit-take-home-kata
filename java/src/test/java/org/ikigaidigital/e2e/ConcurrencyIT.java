@@ -27,12 +27,14 @@ import java.util.function.Consumer;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+/** NFR-11, over several chunks: ten deposits with a chunk size of three. */
 @TestPropertySource(properties = "timedeposit.update.chunk-size=3")
 @Import(ConcurrencyIT.HookedCalculator.class)
 class ConcurrencyIT extends EndToEndTest {
 
     private static final String UPDATE = "/time-deposits/balance-updates";
 
+    /** Runs while a deposit is being calculated, which is inside the update's transaction. */
     private static volatile Consumer<TimeDeposit> hook = deposit -> { };
 
     @TestConfiguration(proxyBeanMethods = false)
@@ -41,6 +43,7 @@ class ConcurrencyIT extends EndToEndTest {
         @Bean
         @Primary
         TimeDepositCalculator calculatorWithAHook() {
+            // never applies, so the real policy after it still decides the interest
             InterestPolicy observer = new InterestPolicy() {
                 @Override
                 public boolean appliesTo(TimeDeposit deposit) {
@@ -59,6 +62,7 @@ class ConcurrencyIT extends EndToEndTest {
 
     @BeforeEach
     void tenDepositsInsertedOutOfIdOrder() {
+        // highest id first: only an ordered chunk query walks them exactly once on PostgreSQL
         for (int id = 100; id >= 10; id -= 10) {
             insertDeposit(id, "basic", 100, "1200.00");
         }
@@ -69,11 +73,13 @@ class ConcurrencyIT extends EndToEndTest {
         hook = deposit -> { };
     }
 
+    // C-1
     @Test
     void twoOverlappingUpdatesGiveExactlyTwoMonthsOfInterest() throws Exception {
         CountDownLatch firstRunIsPaused = new CountDownLatch(1);
         CountDownLatch letTheFirstRunFinish = new CountDownLatch(1);
         AtomicBoolean pauseOnce = new AtomicBoolean(true);
+        // 40 is in the second chunk: by then the first chunk is written but not committed
         hook = deposit -> {
             if (deposit.getId() == 40 && pauseOnce.compareAndSet(true, false)) {
                 firstRunIsPaused.countDown();
@@ -86,6 +92,7 @@ class ConcurrencyIT extends EndToEndTest {
         try {
             await(firstRunIsPaused);
             second = CompletableFuture.supplyAsync(() -> post(UPDATE));
+            // the overlap is forced, not left to timing
             waitUntilASessionWaitsForALock();
         } finally {
             letTheFirstRunFinish.countDown();
@@ -93,12 +100,15 @@ class ConcurrencyIT extends EndToEndTest {
 
         assertThat(json(first.get(30, TimeUnit.SECONDS))).isEqualTo(Map.of("updatedCount", 10));
         assertThat(json(second.get(30, TimeUnit.SECONDS))).isEqualTo(Map.of("updatedCount", 10));
+        // 1200.00 + 1.00 + 1.00; a lost update would leave 1201.00
         assertThat(storedBalances()).hasSize(10).containsOnly(new BigDecimal("1202.00"));
     }
 
+    // C-2
     @Test
     void anUpdateThatFailsPartWayChangesNothingAndCanBeRetried() {
         AtomicBoolean failOnce = new AtomicBoolean(true);
+        // 50 is in the second chunk, so the first one has already been written when this fails
         hook = deposit -> {
             if (deposit.getId() == 50 && failOnce.compareAndSet(true, false)) {
                 throw new IllegalStateException("simulated failure in the middle of a run");

@@ -20,11 +20,13 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 
+/** The whole application over HTTP, on the database it runs on in production. Skipped without Docker. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Testcontainers(disabledWithoutDocker = true)
 @Import(EndToEndTest.Postgres.class)
 abstract class EndToEndTest {
 
+    // a bean, so the container lives as long as the cached application context that is connected to it
     @TestConfiguration(proxyBeanMethods = false)
     static class Postgres {
 
@@ -67,6 +69,7 @@ abstract class EndToEndTest {
         return send(HttpRequest.newBuilder(uri(path)).POST(HttpRequest.BodyPublishers.noBody()));
     }
 
+    /** Objects become maps, arrays lists. */
     protected static Object json(HttpResponse<String> response) {
         return JSON.readValue(response.body(), Object.class);
     }

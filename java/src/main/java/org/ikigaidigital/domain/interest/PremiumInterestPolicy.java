@@ -5,6 +5,7 @@ import org.ikigaidigital.TimeDeposit;
 public class PremiumInterestPolicy implements InterestPolicy {
 
     private static final double ANNUAL_RATE = 0.05;
+    // longer than the general INTEREST_FREE_DAYS, which it therefore also satisfies
     private static final int PREMIUM_INTEREST_FREE_DAYS = 45;
 
     @Override

@@ -15,6 +15,7 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+/** The contract is written by hand, so these tests say what it must promise. */
 class OpenApiContractTest {
 
     private static Map<String, Object> contract;
@@ -60,6 +61,7 @@ class OpenApiContractTest {
                     return promised;
                 }).toList();
 
+        // exact, so that neither can move to a header, become required or gain a maximum unnoticed
         assertThat(parameters).containsExactly(
                 Map.of("name", "afterId", "in", "query",
                         "schema", Map.of("type", "integer", "format", "int32", "default", 0)),
@@ -89,6 +91,7 @@ class OpenApiContractTest {
         assertObject("BalanceUpdateResult", Map.of("updatedCount", "integer/int32"));
     }
 
+    /** An object schema with exactly these fields, all required, each of the given type. */
     private void assertObject(String schema, Map<String, String> fields) {
         assertThat(map("components", "schemas", schema)).containsEntry("type", "object");
         assertThat((List<?>) map("components", "schemas", schema).get("required"))

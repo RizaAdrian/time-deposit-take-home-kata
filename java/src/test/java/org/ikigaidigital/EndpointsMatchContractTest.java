@@ -21,6 +21,7 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+/** NFR-4: the application serves exactly the endpoints of the contract. */
 @SpringBootTest
 @ActiveProfiles("test")
 class EndpointsMatchContractTest {
@@ -36,6 +37,7 @@ class EndpointsMatchContractTest {
     void theApplicationsOwnEndpointsAreExactlyTheContractsOperations() throws IOException {
         List<String> served = new ArrayList<>();
         mappings.getHandlerMethods().forEach((mapping, handler) -> {
+            // framework routes (/error, Swagger UI) are not the application's endpoints
             if (!handler.getBeanType().getPackageName().startsWith("org.ikigaidigital")) {
                 return;
             }
@@ -47,6 +49,7 @@ class EndpointsMatchContractTest {
         assertThat(served).containsExactlyInAnyOrderElementsOf(contractOperations());
     }
 
+    // routes can also be declared as RouterFunction beans, which the mappings above don't list
     @Test
     void noEndpointIsDeclaredAsAFunctionalRoute() {
         assertThat(context.getBeansOfType(RouterFunction.class)).isEmpty();

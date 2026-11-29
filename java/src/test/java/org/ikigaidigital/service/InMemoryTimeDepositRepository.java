@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.NavigableMap;
 import java.util.TreeMap;
 
+/** Stores copies, so that a balance changes only if the service really saves it. */
 class InMemoryTimeDepositRepository implements TimeDepositRepository {
 
     private final NavigableMap<Integer, TimeDeposit> rows = new TreeMap<>();

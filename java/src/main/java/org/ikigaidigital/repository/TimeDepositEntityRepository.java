@@ -8,5 +8,6 @@ import java.util.List;
 
 interface TimeDepositEntityRepository extends Repository<TimeDepositEntity, Integer> {
 
+    // A-1: keyset pagination: unlike an offset, it stays fast deep into the table
     List<TimeDepositEntity> findByIdGreaterThanOrderById(int afterId, Limit limit);
 }

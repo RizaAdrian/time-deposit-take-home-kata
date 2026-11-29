@@ -25,11 +25,11 @@ import static org.assertj.core.api.Assertions.tuple;
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @ActiveProfiles("test")
-@Import({JpaTimeDepositRepository.class, TimeDepositRepositoryWriteTest.RecordingDataSource.class})
+@Import({TimeDepositRepositoryDao.class, TimeDepositRepositoryWriteTest.RecordingDataSource.class})
 @Sql("/fixtures/deposits-with-withdrawals.sql")
 class TimeDepositRepositoryWriteTest {
 
-
+    /** One JDBC execution of an UPDATE: whether it was a batch, and how many rows it carried. */
     record Update(boolean batch, int rows) {
     }
 
@@ -88,8 +88,11 @@ class TimeDepositRepositoryWriteTest {
     @Test
     void savingStoresBalancesInCentsAndChangesNothingElse() {
         repository.saveBalances(List.of(
+                // floating-point noise, as updateBalance leaves it
                 new TimeDeposit(10, "ignored", 6.029999999999999, 0),
+                // half a cent rounds up, going by the decimal digits shown, not the exact binary value
                 new TimeDeposit(20, "ignored", 1.005, 0),
+                // more than 15 significant digits: bound as a raw double, PostgreSQL would store ...234.60
                 new TimeDeposit(30, "ignored", 12345678901234.56, 0)));
 
         assertThat(jdbcTemplate.query(

@@ -17,6 +17,7 @@ class UpdateBalancesIT extends EndToEndTest {
 
     private static final String UPDATE = "/time-deposits/balance-updates";
 
+    // E2E-3: every FR-4 boundary row
     @Test
     void everyStoredBalanceBecomesWhatUpdateBalanceCalculates() {
         Object[][] rows = {
@@ -40,7 +41,7 @@ class UpdateBalancesIT extends EndToEndTest {
                 .toList());
     }
 
-
+    // E2E-4
     @Test
     void aSecondUpdateAddsAnotherMonthOnTheNewBalance() {
         insertDeposit(1, "premium", 100, "1200.00");
@@ -48,9 +49,11 @@ class UpdateBalancesIT extends EndToEndTest {
         post(UPDATE);
         post(UPDATE);
 
+        // 1200.00 + 5.00, then 1205.00 + 5.02
         assertThat(storedBalances()).containsExactly(new BigDecimal("1210.02"));
     }
 
+    // E2E-5
     @Test
     void nothingButTheBalanceChanges() {
         insertDeposit(1, "basic", 100, "1200.00");
@@ -63,13 +66,16 @@ class UpdateBalancesIT extends EndToEndTest {
                         List.of(Map.of("id", 1, "amount", 50.0, "date", "2026-01-31")))));
     }
 
+    // E2E-6
     @Test
     void withNoDepositsNothingIsUpdated() {
         assertThat(json(post(UPDATE))).isEqualTo(Map.of("updatedCount", 0));
     }
 
+    // E2E-7
     @Test
     void aBalanceBeyondFifteenDigitsKeepsItsCents() {
+        // an unknown plan earns nothing, so the balance must come back exactly as it was
         insertDeposit(1, "gold", 100, "12345678901234.56");
 
         assertThat(json(post(UPDATE))).isEqualTo(Map.of("updatedCount", 1));

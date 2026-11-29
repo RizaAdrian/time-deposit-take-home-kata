@@ -19,8 +19,10 @@ class ListTimeDepositsIT extends EndToEndTest {
 
     private static final Pattern NEXT = Pattern.compile("<([^>]+)>; rel=\"next\"");
 
+    // E2E-1
     @Test
     void eachDepositHasExactlyTheReadmeFieldsAndItsOwnWithdrawalsInIdOrder() {
+        // inserted out of id order, so that PostgreSQL would show a missing ORDER BY
         insertDeposit(2, "student", 200, "200.00");
         insertDeposit(1, "basic", 45, "1234.50");
         insertWithdrawal(3, 1, "5.25", "2026-02-15");
@@ -36,9 +38,11 @@ class ListTimeDepositsIT extends EndToEndTest {
                 Map.of("id", 2, "planType", "student", "balance", 200.0, "days", 200, "withdrawals", List.of())));
     }
 
+    // E2E-2
     @ParameterizedTest(name = "{0} deposits, pages of 3")
     @ValueSource(ints = {2, 3, 4, 7})
     void followingTheNextLinksReturnsEveryDepositExactlyOnceInIdOrder(int count) {
+        // ids with gaps, inserted from the highest down
         List<Integer> ids = IntStream.rangeClosed(1, count).map(n -> n * 10).boxed().toList();
         for (int i = ids.size() - 1; i >= 0; i--) {
             insertDeposit(ids.get(i), "basic", 45, "100.00");
@@ -57,9 +61,11 @@ class ListTimeDepositsIT extends EndToEndTest {
         }
 
         assertThat(seen).containsExactlyElementsOf(ids);
+        // the last page was not full, or it was the empty page after an exact multiple
         assertThat(pages).isEqualTo(count / 3 + 1);
     }
 
+    // E2E-2
     @Test
     void aLimitAboveTheMaximumIsReducedAndStillLinksOnward() {
         jdbcTemplate.execute("INSERT INTO \"timeDeposits\" (\"id\", \"planType\", \"days\", \"balance\") "
@@ -68,10 +74,12 @@ class ListTimeDepositsIT extends EndToEndTest {
         HttpResponse<String> first = get("/time-deposits?limit=5000");
 
         assertThat(idsOf(first)).hasSize(1000);
+        // no leading slash, so a proxy's path prefix survives when the client resolves it against the request
         assertThat(nextLink(first)).isEqualTo("time-deposits?afterId=1000&limit=1000");
         assertThat(idsOf(get(resolve("/time-deposits?limit=5000", nextLink(first))))).containsExactly(1001);
     }
 
+    // E2E-6
     @Test
     void withNoDepositsTheListIsEmptyAndHasNoNextLink() {
         HttpResponse<String> response = get("/time-deposits");
@@ -81,6 +89,7 @@ class ListTimeDepositsIT extends EndToEndTest {
         assertThat(nextLink(response)).isNull();
     }
 
+    /** Resolves a link as a client would: against the URL it came from. */
     private static String resolve(String requested, String link) {
         return URI.create(requested).resolve(link).toString();
     }

@@ -23,9 +23,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
 @DataJpaTest(properties = "spring.jpa.properties.hibernate.generate_statistics=true")
+// keep the datasource of the test profile (H2 in PostgreSQL mode) instead of a replacement
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @ActiveProfiles("test")
-@Import(JpaTimeDepositRepository.class)
+@Import(TimeDepositRepositoryDao.class)
 @Sql("/fixtures/deposits-with-withdrawals.sql")
 class TimeDepositRepositoryReadTest {
 
@@ -86,10 +87,12 @@ class TimeDepositRepositoryReadTest {
         assertThat(statistics.getPrepareStatementCount()).isEqualTo(1);
     }
 
+    // two statements are not enough: the withdrawals query must also be limited to the page's deposits
     @Test
     void aPageLoadsOnlyItsOwnRows() {
         repository.findPage(0, 1);
 
+        // deposit 10 and its two withdrawals
         assertThat(statistics.getEntityLoadCount()).isEqualTo(3);
     }
 

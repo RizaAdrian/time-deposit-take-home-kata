@@ -3,6 +3,8 @@ info:
   title: XA Bank Time Deposits
   version: "1.0"
 paths:
+  # A-1: millions of deposits don't fit in one response, so "all deposits" is served in pages (default 100,
+  # at most 1000). Keyset paging (afterId) stays fast deep into the table, unlike an offset.
   /time-deposits:
     get:
       summary: List time deposits, one page at a time
@@ -30,6 +32,7 @@ paths:
           description: One page of time deposits
           headers:
             Link:
+              # in backticks, or Swagger UI reads <...> as an HTML tag and hides it
               description: 'The next page, as `<url>; rel="next"`. Sent only when this page is full.'
               schema:
                 type: string
@@ -39,6 +42,8 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/TimeDeposit"
+  # A-2: a POST because each call adds another month. It answers with a count, because the updated
+  # deposits themselves could be millions.
   /time-deposits/balance-updates:
     post:
       summary: Add one month of interest to every time deposit

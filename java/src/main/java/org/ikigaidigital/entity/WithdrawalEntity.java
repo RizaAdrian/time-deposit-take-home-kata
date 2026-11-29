@@ -13,6 +13,7 @@ public class WithdrawalEntity {
 
     @Id
     private Integer id;
+    // a plain column, not a relation: withdrawals are loaded for a whole page of deposits in one query
     private Integer timeDepositId;
     private BigDecimal amount;
     private LocalDate date;
